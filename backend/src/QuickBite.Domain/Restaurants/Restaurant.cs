@@ -23,4 +23,9 @@ public sealed class Restaurant
         IsOpen = false,
         JoinedAt = now
     };
+
+    public void Open() => IsOpen = true;
+
+    /// <summary>Stops new orders only. Orders already placed carry on (US-04).</summary>
+    public void Close() => IsOpen = false;
 }

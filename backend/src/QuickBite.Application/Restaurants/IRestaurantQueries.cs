@@ -1,3 +1,5 @@
+using QuickBite.Application.Common;
+
 namespace QuickBite.Application.Restaurants;
 
 /// <summary>
@@ -6,6 +8,8 @@ namespace QuickBite.Application.Restaurants;
 /// </summary>
 public interface IRestaurantQueries
 {
+    Task<PagedResult<RestaurantResponse>> BrowseAsync(BrowseRestaurantsQuery query, CancellationToken ct);
+
     /// <exception cref="Domain.Common.NotFoundException">The restaurant does not exist.</exception>
     Task<RestaurantDetailsResponse> GetAsync(int id, CancellationToken ct);
 }

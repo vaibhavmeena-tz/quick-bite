@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using QuickBite.Application.Common;
 using QuickBite.Domain.Restaurants;
 
 namespace QuickBite.Application.Restaurants;
@@ -20,3 +21,24 @@ public sealed record RestaurantResponse(int Id, string Name, string City, bool I
 
 public sealed record RestaurantDetailsResponse(
     int Id, string Name, string City, bool IsOpen, DateTimeOffset JoinedAt, int AvailableDishes);
+
+/// <summary>US-02. Everything is optional; the defaults give page 1 sorted by name.</summary>
+public sealed record BrowseRestaurantsQuery : PageQuery
+{
+    public string? City { get; init; }
+
+    public bool OpenOnly { get; init; }
+
+    [AllowedValues("name", "joinedAt", ErrorMessage = "SortBy must be 'name' or 'joinedAt'.")]
+    public string SortBy { get; init; } = "name";
+
+    [AllowedValues(SortDirections.Asc, SortDirections.Desc, ErrorMessage = SortDirections.Error)]
+    public string SortDirection { get; init; } = SortDirections.Asc;
+}
+
+public sealed record SetRestaurantAvailabilityRequest
+{
+    // Nullable on purpose: with a plain bool, a forgotten field would quietly mean "close".
+    [Required]
+    public bool? IsOpen { get; init; }
+}

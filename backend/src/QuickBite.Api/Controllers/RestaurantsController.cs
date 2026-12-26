@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using QuickBite.Application.Common;
 using QuickBite.Application.Restaurants;
 
 namespace QuickBite.Api.Controllers;
@@ -18,9 +19,28 @@ public sealed class RestaurantsController(IRestaurantQueries queries) : Controll
         return CreatedAtAction(nameof(Get), new { id = restaurant.Id }, restaurant);
     }
 
+    /// <summary>US-02: browse restaurants, a page at a time.</summary>
+    [HttpGet]
+    [ProducesResponseType<PagedResult<RestaurantResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    public Task<PagedResult<RestaurantResponse>> Browse([FromQuery] BrowseRestaurantsQuery query, CancellationToken ct) =>
+        queries.BrowseAsync(query, ct);
+
     /// <summary>US-03: view a restaurant and how many dishes it can serve now.</summary>
     [HttpGet("{id:int}")]
     [ProducesResponseType<RestaurantDetailsResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public Task<RestaurantDetailsResponse> Get(int id, CancellationToken ct) => queries.GetAsync(id, ct);
+
+    /// <summary>US-04: open or close. A closed restaurant is still listed but takes no new orders.</summary>
+    [HttpPatch("{id:int}/availability")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> SetAvailability(
+        int id, SetRestaurantAvailabilityRequest request, [FromServices] SetRestaurantAvailabilityHandler handler, CancellationToken ct)
+    {
+        await handler.HandleAsync(id, request, ct);
+        return NoContent();
+    }
 }

@@ -23,4 +23,16 @@ public class RestaurantTests
     {
         Assert.Throws<ArgumentException>(() => Restaurant.Onboard(name, "Pune", Now));
     }
+
+    [Fact]
+    public void OpenThenClose_ChangesOnlyWhetherItIsOpen()
+    {
+        var restaurant = Restaurant.Onboard("Spice Route", "Pune", Now);
+
+        restaurant.Open();
+        Assert.True(restaurant.IsOpen);
+
+        restaurant.Close();
+        Assert.False(restaurant.IsOpen);
+    }
 }
