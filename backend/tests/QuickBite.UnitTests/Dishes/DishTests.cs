@@ -7,7 +7,7 @@ public class DishTests
     [Fact]
     public void Create_NewDish_IsAvailable()
     {
-        var dish = Dish.Create(1, "Paneer Tikka", "  ", 220m, DishCategory.Starter);
+        var dish = Dish.Create(1, "Paneer Tikka", "  ", 220m, DishCategory.Starter, isVegetarian: true);
 
         Assert.True(dish.IsAvailable);
         Assert.Null(dish.Description); // blank text is the same as no text
@@ -29,8 +29,8 @@ public class DishTests
     [Fact]
     public void Edit_InvalidPrice_IsRefused()
     {
-        var dish = Dish.Create(1, "Paneer Tikka", null, 220m, DishCategory.Starter);
+        var dish = Dish.Create(1, "Paneer Tikka", null, 220m, DishCategory.Starter, isVegetarian: true);
 
-        Assert.Throws<ArgumentOutOfRangeException>(() => dish.Edit("Paneer Tikka", null, 0m, DishCategory.Starter));
+        Assert.Throws<ArgumentOutOfRangeException>(() => dish.Edit("Paneer Tikka", null, 0m, DishCategory.Starter, isVegetarian: true));
     }
 }

@@ -17,23 +17,23 @@ public static class SampleData
 
         // Saved one by one, so the IDs are the same on every machine (Spice Route is always 1).
         await AddRestaurantAsync("Spice Route", "Pune", open: true, joined: now.AddDays(-90),
-            ("Paneer Tikka", "Cottage cheese grilled in a clay oven", 220m, DishCategory.Starter),
-            ("Chicken 65", "Spicy fried chicken with curry leaves", 260m, DishCategory.Starter),
-            ("Dal Makhani", "Black lentils cooked overnight with butter", 240m, DishCategory.MainCourse),
-            ("Butter Chicken", "Chicken in a tomato and butter gravy", 340m, DishCategory.MainCourse),
-            ("Gulab Jamun", "Two pieces, served warm", 90m, DishCategory.Dessert),
-            ("Sweet Lassi", null, 80m, DishCategory.Beverage));
+            ("Paneer Tikka", "Cottage cheese grilled in a clay oven", 220m, DishCategory.Starter, true),
+            ("Chicken 65", "Spicy fried chicken with curry leaves", 260m, DishCategory.Starter, false),
+            ("Dal Makhani", "Black lentils cooked overnight with butter", 240m, DishCategory.MainCourse, true),
+            ("Butter Chicken", "Chicken in a tomato and butter gravy", 340m, DishCategory.MainCourse, false),
+            ("Gulab Jamun", "Two pieces, served warm", 90m, DishCategory.Dessert, true),
+            ("Sweet Lassi", null, 80m, DishCategory.Beverage, true));
 
         await AddRestaurantAsync("Dosa Corner", "Bengaluru", open: true, joined: now.AddDays(-60),
-            ("Medu Vada", "Two crisp lentil doughnuts", 70m, DishCategory.Starter),
-            ("Masala Dosa", "With potato filling, sambar and chutney", 110m, DishCategory.MainCourse),
-            ("Ghee Podi Idli", null, 95m, DishCategory.MainCourse),
-            ("Filter Coffee", null, 45m, DishCategory.Beverage));
+            ("Medu Vada", "Two crisp lentil doughnuts", 70m, DishCategory.Starter, true),
+            ("Masala Dosa", "With potato filling, sambar and chutney", 110m, DishCategory.MainCourse, true),
+            ("Ghee Podi Idli", null, 95m, DishCategory.MainCourse, true),
+            ("Filter Coffee", null, 45m, DishCategory.Beverage, true));
 
         await AddRestaurantAsync("Midnight Biryani", "Pune", open: false, joined: now.AddDays(-30),
-            ("Chicken Dum Biryani", "Serves one, with raita", 320m, DishCategory.MainCourse),
-            ("Veg Dum Biryani", "Serves one, with raita", 260m, DishCategory.MainCourse),
-            ("Double Ka Meetha", "Hyderabadi bread pudding", 120m, DishCategory.Dessert));
+            ("Chicken Dum Biryani", "Serves one, with raita", 320m, DishCategory.MainCourse, false),
+            ("Veg Dum Biryani", "Serves one, with raita", 260m, DishCategory.MainCourse, true),
+            ("Double Ka Meetha", "Hyderabadi bread pudding", 120m, DishCategory.Dessert, true));
 
         await AddCustomerAsync("Asha Rao", "asha@example.com", "9876543210");
         await AddCustomerAsync("Rohan Mehta", "rohan@example.com", "9812345678");
@@ -41,7 +41,7 @@ public static class SampleData
 
         async Task AddRestaurantAsync(
             string name, string city, bool open, DateTimeOffset joined,
-            params (string Name, string? Description, decimal Price, DishCategory Category)[] menu)
+            params (string Name, string? Description, decimal Price, DishCategory Category, bool Vegetarian)[] menu)
         {
             var restaurant = Restaurant.Onboard(name, city, joined);
             if (open)
@@ -51,7 +51,7 @@ public static class SampleData
 
             foreach (var dish in menu)
             {
-                db.Dishes.Add(Dish.Create(restaurant.Id, dish.Name, dish.Description, dish.Price, dish.Category));
+                db.Dishes.Add(Dish.Create(restaurant.Id, dish.Name, dish.Description, dish.Price, dish.Category, dish.Vegetarian));
                 await db.SaveChangesAsync();
             }
         }

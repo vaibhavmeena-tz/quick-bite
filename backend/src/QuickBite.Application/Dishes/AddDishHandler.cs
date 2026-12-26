@@ -14,7 +14,7 @@ public sealed class AddDishHandler(IRestaurantRepository restaurants, IDishRepos
             ?? throw new NotFoundException("Restaurant", restaurantId);
 
         var dish = Dish.Create(
-            restaurant.Id, request.Name, request.Description, request.Price!.Value, request.Category!.Value);
+            restaurant.Id, request.Name, request.Description, request.Price!.Value, request.Category!.Value, request.IsVegetarian);
 
         dishes.Add(dish);
         await unitOfWork.SaveChangesAsync(ct);

@@ -106,6 +106,22 @@ public class DishTests(QuickBiteApi api)
         Assert.Equal(["Biryani", "Dal"], menu.Items.Select(d => d.Name));
     }
 
+    [Fact]
+    public async Task Vegetarian_IsSavedEditedAndFiltered()
+    {
+        var restaurantId = await _client.CreateRestaurantAsync();
+        var plain = await _client.CreateDishAsync(restaurantId, 100m, "Not marked");
+        await (await _client.PostAsJsonAsync($"/api/restaurants/{restaurantId}/dishes",
+            new { name = "Dal", price = 180m, category = "MainCourse", isVegetarian = true })).ShouldBeAsync(HttpStatusCode.Created);
+
+        Assert.Equal([true, false], (await MenuAsync(restaurantId, "sortBy=name")).Items.Select(d => d.IsVegetarian));
+        Assert.Equal("Dal", Assert.Single((await MenuAsync(restaurantId, "vegetarianOnly=true")).Items).Name);
+
+        await (await _client.PutAsJsonAsync($"/api/restaurants/{restaurantId}/dishes/{plain}",
+            new { name = "Now marked", price = 100m, category = "Starter", isVegetarian = true })).ShouldBeAsync(HttpStatusCode.OK);
+        Assert.Equal(2, (await MenuAsync(restaurantId, "vegetarianOnly=true")).TotalItems);
+    }
+
     [Theory]
     [InlineData("sortBy=category", "SortBy")]
     [InlineData("sortDirection=DESC", "SortDirection")]

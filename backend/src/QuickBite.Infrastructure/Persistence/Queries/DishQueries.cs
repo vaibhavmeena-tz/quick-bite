@@ -21,6 +21,8 @@ internal sealed class DishQueries(QuickBiteDbContext db) : IDishQueries
             dishes = dishes.Where(d => d.Price <= maxPrice);
         if (query.AvailableOnly)
             dishes = dishes.Where(d => d.IsAvailable);
+        if (query.VegetarianOnly)
+            dishes = dishes.Where(d => d.IsVegetarian);
 
         var sorted = (query.SortBy, query.SortDirection) switch
         {
@@ -33,7 +35,7 @@ internal sealed class DishQueries(QuickBiteDbContext db) : IDishQueries
 
         return await sorted
             .ThenBy(d => d.Id)
-            .Select(d => new DishResponse(d.Id, d.RestaurantId, d.Name, d.Description, d.Price, d.Category, d.IsAvailable))
+            .Select(d => new DishResponse(d.Id, d.RestaurantId, d.Name, d.Description, d.Price, d.Category, d.IsVegetarian, d.IsAvailable))
             .ToPagedResultAsync(query, ct);
     }
 }

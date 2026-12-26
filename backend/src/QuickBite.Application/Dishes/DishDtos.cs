@@ -19,6 +19,9 @@ public sealed record SaveDishRequest
 
     [Required]
     public DishCategory? Category { get; init; }
+
+    /// <summary>Left out means "not vegetarian" (US-15), the safe way to be wrong for someone who eats no meat.</summary>
+    public bool IsVegetarian { get; init; }
 }
 
 /// <summary>Uses the domain's own rule, so the limit is written down once.</summary>
@@ -35,10 +38,11 @@ public sealed record SetDishAvailabilityRequest
 }
 
 public sealed record DishResponse(
-    int Id, int RestaurantId, string Name, string? Description, decimal Price, DishCategory Category, bool IsAvailable)
+    int Id, int RestaurantId, string Name, string? Description, decimal Price, DishCategory Category,
+    bool IsVegetarian, bool IsAvailable)
 {
     public static DishResponse From(Dish d) =>
-        new(d.Id, d.RestaurantId, d.Name, d.Description, d.Price, d.Category, d.IsAvailable);
+        new(d.Id, d.RestaurantId, d.Name, d.Description, d.Price, d.Category, d.IsVegetarian, d.IsAvailable);
 }
 
 /// <summary>US-08.</summary>
@@ -50,6 +54,8 @@ public sealed record BrowseMenuQuery : PageQuery
     public decimal? MaxPrice { get; init; }
 
     public bool AvailableOnly { get; init; }
+
+    public bool VegetarianOnly { get; init; }
 
     [AllowedValues("name", "price", ErrorMessage = "SortBy must be 'name' or 'price'.")]
     public string SortBy { get; init; } = "name";

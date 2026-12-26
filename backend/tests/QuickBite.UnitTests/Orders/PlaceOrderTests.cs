@@ -36,7 +36,7 @@ public class PlaceOrderTests
         var dish = Make.Dish(10, 320m);
         var order = Order.Place(Make.Customer(), Make.Restaurant(), [new OrderItem(10, 1)], [dish], Make.Fee, Make.Now);
 
-        dish.Edit("Renamed", null, 999m, dish.Category);
+        dish.Edit("Renamed", null, 999m, dish.Category, dish.IsVegetarian);
 
         var line = Assert.Single(order.Lines);
         Assert.Equal(("Paneer Tikka", 320m, 360m), (line.DishName, line.UnitPrice, order.Total));

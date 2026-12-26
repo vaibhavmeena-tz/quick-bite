@@ -11,7 +11,7 @@ public sealed class EditDishHandler(IDishRepository dishes, IUnitOfWork unitOfWo
     {
         var dish = await dishes.FindAsync(restaurantId, dishId, ct) ?? throw new NotFoundException("Dish", dishId);
 
-        dish.Edit(request.Name, request.Description, request.Price!.Value, request.Category!.Value);
+        dish.Edit(request.Name, request.Description, request.Price!.Value, request.Category!.Value, request.IsVegetarian);
         await unitOfWork.SaveChangesAsync(ct);
 
         return DishResponse.From(dish);

@@ -20,18 +20,19 @@ public sealed class Dish
     public string? Description { get; private set; }
     public decimal Price { get; private set; }
     public DishCategory Category { get; private set; }
+    public bool IsVegetarian { get; private set; }
     public bool IsAvailable { get; private set; }
 
     /// <summary>A new dish can be ordered straight away (US-05).</summary>
-    public static Dish Create(int restaurantId, string name, string? description, decimal price, DishCategory category)
+    public static Dish Create(int restaurantId, string name, string? description, decimal price, DishCategory category, bool isVegetarian)
     {
         var dish = new Dish { RestaurantId = restaurantId, IsAvailable = true };
-        dish.Edit(name, description, price, category);
+        dish.Edit(name, description, price, category, isVegetarian);
         return dish;
     }
 
     /// <summary>Changes the menu only. Placed orders keep their own copy of the name and price (US-06).</summary>
-    public void Edit(string name, string? description, decimal price, DishCategory category)
+    public void Edit(string name, string? description, decimal price, DishCategory category, bool isVegetarian)
     {
         Name = Guard.Text(name, MaxNameLength, nameof(name));
         Description = string.IsNullOrWhiteSpace(description)
@@ -41,6 +42,7 @@ public sealed class Dish
             ? price
             : throw new ArgumentOutOfRangeException(nameof(price), price, "Not a valid dish price.");
         Category = category;
+        IsVegetarian = isVegetarian;
     }
 
     public void MakeAvailable() => IsAvailable = true;

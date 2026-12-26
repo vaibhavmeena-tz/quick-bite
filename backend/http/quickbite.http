@@ -62,6 +62,15 @@ GET {{host}}/api/restaurants/1/dishes?category=Snack
 ### US-08 Unknown restaurant => 404
 GET {{host}}/api/restaurants/999999/dishes
 
+### US-15 Add a vegetarian dish => 201
+POST {{host}}/api/restaurants/{{restaurant.response.body.$.id}}/dishes
+Content-Type: {{json}}
+
+{ "name": "Palak Paneer", "price": 230, "category": "MainCourse", "isVegetarian": true }
+
+### US-15 Only vegetarian dishes => 200
+GET {{host}}/api/restaurants/{{restaurant.response.body.$.id}}/dishes?vegetarianOnly=true
+
 ############################################################ Customers
 
 ### US-09 Sign up => 201

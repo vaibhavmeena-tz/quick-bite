@@ -22,7 +22,7 @@ internal static class Make
     }
 
     public static Dish Dish(int id, decimal price, string name = "Paneer Tikka", int restaurantId = 1) =>
-        WithId(Domain.Dishes.Dish.Create(restaurantId, name, null, price, DishCategory.Starter), id);
+        WithId(Domain.Dishes.Dish.Create(restaurantId, name, null, price, DishCategory.Starter, isVegetarian: true), id);
 
     /// <summary>An order for one dish at this price.</summary>
     public static Order Order(decimal price = 320m) =>
