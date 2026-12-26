@@ -38,5 +38,7 @@ public class UpgradeTests(QuickBiteApi api)
 
         var order = await db.Orders.Include(o => o.Lines).SingleAsync();
         Assert.Equal((OrderStatus.Cancelled, 280m, "Dal"), (order.Status, order.Total, order.Lines[0].DishName));
+        Assert.Null(order.CancellationReason); // still a valid order, only without a reason
+        Assert.Null(order.CancelledAt);
     }
 }

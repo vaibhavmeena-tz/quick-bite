@@ -57,6 +57,22 @@ public class OrderStatusTests(QuickBiteApi api)
 
         var later = await ViewAsync(order.Id);
         Assert.Equal((OrderStatus.Cancelled, 360m), (later.Status, later.Total));
+        Assert.Equal(("Ordered by mistake", later.StatusChangedAt), (later.CancellationReason, later.CancelledAt));
+    }
+
+    [Theory]
+    [InlineData("""{ }""")]
+    [InlineData("""{ "reason": "   " }""")]
+    [InlineData(null)]
+    public async Task Cancel_WithoutAReason_Returns400AndChangesNothing(string? json)
+    {
+        var order = await _client.CreateOrderAsync();
+
+        var response = await _client.PostAsync($"/api/orders/{order.Id}/cancel",
+            new StringContent(json ?? $$"""{ "reason": "{{new string('a', 251)}}" }""", System.Text.Encoding.UTF8, "application/json"));
+
+        Assert.True((await response.ProblemAsync(HttpStatusCode.BadRequest)).HasErrorFor("Reason"));
+        Assert.Equal((OrderStatus.Placed, null), ((await ViewAsync(order.Id)).Status, (await ViewAsync(order.Id)).CancelledAt));
     }
 
     [Fact]
@@ -110,7 +126,7 @@ public class OrderStatusTests(QuickBiteApi api)
         await api.WithDbAsync(kitchen => api.WithDbAsync(async customer =>
         {
             (await kitchen.Orders.SingleAsync(o => o.Id == id)).MoveTo(OrderStatus.Preparing, DateTimeOffset.UtcNow);
-            (await customer.Orders.SingleAsync(o => o.Id == id)).Cancel(DateTimeOffset.UtcNow);
+            (await customer.Orders.SingleAsync(o => o.Id == id)).Cancel("Ordered by mistake", DateTimeOffset.UtcNow);
 
             await ((IUnitOfWork)kitchen).SaveChangesAsync(CancellationToken.None);
             await Assert.ThrowsAsync<ConflictException>(() => ((IUnitOfWork)customer).SaveChangesAsync(CancellationToken.None));
@@ -122,7 +138,8 @@ public class OrderStatusTests(QuickBiteApi api)
     private Task<HttpResponseMessage> MoveAsync(int id, string? status) =>
         _client.PatchAsJsonAsync($"/api/orders/{id}/status", new { status });
 
-    private Task<HttpResponseMessage> CancelAsync(int id) => _client.PostAsync($"/api/orders/{id}/cancel", null);
+    private Task<HttpResponseMessage> CancelAsync(int id) => 
+        _client.PostAsJsonAsync($"/api/orders/{id}/cancel", new { reason = "Ordered by mistake" });
 
     private async Task<OrderResponse> ViewAsync(int id) =>
         await (await _client.GetAsync($"/api/orders/{id}")).ReadAsync<OrderResponse>();

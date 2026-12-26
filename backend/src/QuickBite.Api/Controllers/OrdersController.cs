@@ -39,14 +39,16 @@ public sealed class OrdersController(IOrderQueries queries) : ControllerBase
         return NoContent();
     }
 
-    /// <summary>US-14: cancel an order the restaurant has not started preparing.</summary>
+    /// <summary>US-14, US-16: cancel an order the restaurant has not started preparing, saying why.</summary>
     [HttpPost("{id:int}/cancel")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
-    public async Task<IActionResult> Cancel(int id, [FromServices] CancelOrderHandler handler, CancellationToken ct)
+    public async Task<IActionResult> Cancel(
+        int id, CancelOrderRequest request, [FromServices] CancelOrderHandler handler, CancellationToken ct)
     {
-        await handler.HandleAsync(id, ct);
+        await handler.HandleAsync(id, request, ct);
         return NoContent();
     }
 }

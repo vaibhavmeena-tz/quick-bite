@@ -46,9 +46,19 @@ public class OrderStatusTests
     {
         var order = OrderIn(OrderStatus.Placed);
 
-        order.Cancel(Later);
+        order.Cancel(" Ordered by mistake ", Later);
 
         Assert.Equal((OrderStatus.Cancelled, Later), (order.Status, order.StatusChangedAt));
+        Assert.Equal(("Ordered by mistake", Later), (order.CancellationReason, order.CancelledAt));
+    }
+
+    [Fact]
+    public void Cancel_WithoutAReason_IsRefusedAndChangesNothing()
+    {
+        var order = OrderIn(OrderStatus.Placed);
+
+        Assert.Throws<ArgumentException>(() => order.Cancel("  ", Later));
+        Assert.Equal((OrderStatus.Placed, null), (order.Status, order.CancelledAt));
     }
 
     [Theory]
@@ -58,7 +68,7 @@ public class OrderStatusTests
     [InlineData(OrderStatus.Cancelled)]
     public void Cancel_AnyOtherStatus_IsRefusedWithTheReason(OrderStatus status)
     {
-        var error = Assert.Throws<ConflictException>(() => OrderIn(status).Cancel(Later));
+        var error = Assert.Throws<ConflictException>(() => OrderIn(status).Cancel("Too slow", Later));
 
         Assert.Contains($"is {status}", error.Message);
     }
@@ -69,7 +79,7 @@ public class OrderStatusTests
         var order = Make.Order();
         if (status == OrderStatus.Cancelled)
         {
-            order.Cancel(Make.Now);
+            order.Cancel("Ordered by mistake", Make.Now);
             return order;
         }
         while (order.Status != status)

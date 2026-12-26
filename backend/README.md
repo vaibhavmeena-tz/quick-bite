@@ -77,6 +77,9 @@ HTTP     EF Core, SQL        use cases        rules
 - **The database has the last word when two requests race.** A unique index stops two sign-ups with
   the same email. A row version (PostgreSQL's `xmin`) stops a customer cancelling at the same moment
   the kitchen accepts. The loser gets a 409.
+- **The database is upgraded, never recreated.** Sprint 2 only adds columns: old dishes count as not
+  vegetarian, old cancelled orders simply have no reason. `UpgradeTests` builds the Sprint 1 database,
+  fills it, upgrades it and checks every row.
 - **Nothing is ever deleted.** There is no delete endpoint, and foreign keys refuse to remove a
   restaurant, customer or dish that has orders.
 - **Left out on purpose:** MediatR, AutoMapper and a generic repository. The handlers are plain

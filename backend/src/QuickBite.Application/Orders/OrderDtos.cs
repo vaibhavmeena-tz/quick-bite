@@ -54,11 +54,18 @@ public sealed class OrderItemsAttribute : ValidationAttribute
     }
 }
 
+/// <summary>US-16.</summary>
+public sealed record CancelOrderRequest
+{
+    [Required, StringLength(Order.MaxCancellationReasonLength)]
+    public string Reason { get; init; } = "";
+}
+
 /// <summary>US-11.</summary>
 public sealed record OrderResponse(
     int Id, OrderStatus Status, int RestaurantId, string RestaurantName, int CustomerId, string CustomerName,
     DateTimeOffset PlacedAt, DateTimeOffset StatusChangedAt, IReadOnlyList<OrderLineResponse> Lines,
-    decimal Subtotal, decimal DeliveryFee, decimal Total);
+    decimal Subtotal, decimal DeliveryFee, decimal Total, string? CancellationReason, DateTimeOffset? CancelledAt);
 
 public sealed record OrderLineResponse(int DishId, string DishName, decimal UnitPrice, int Quantity, decimal LineTotal);
 

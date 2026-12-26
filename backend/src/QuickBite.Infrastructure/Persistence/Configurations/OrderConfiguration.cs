@@ -12,6 +12,7 @@ internal sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
     public void Configure(EntityTypeBuilder<Order> builder)
     {
         builder.Property(o => o.Status).HasConversion<string>().HasMaxLength(20);
+        builder.Property(o => o.CancellationReason).HasMaxLength(Order.MaxCancellationReasonLength);
         builder.Property(o => o.Subtotal).HasPrecision(12, 2);
         builder.Property(o => o.DeliveryFee).HasPrecision(12, 2);
         builder.Property(o => o.Total).HasPrecision(12, 2);

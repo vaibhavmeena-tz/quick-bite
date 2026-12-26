@@ -197,6 +197,9 @@ Content-Type: {{json}}
 
 ### US-14 Too late to cancel => 409
 POST {{host}}/api/orders/{{order.response.body.$.id}}/cancel
+Content-Type: {{json}}
+
+{ "reason": "Changed my mind" }
 
 ### US-13 Out for delivery => 204
 PATCH {{host}}/api/orders/{{order.response.body.$.id}}/status
@@ -216,8 +219,23 @@ Content-Type: {{json}}
 
 { "status": "Preparing" }
 
-### US-14 Cancel the other order, which is still placed => 204
+### US-16 Cancel without a reason => 400
 POST {{host}}/api/orders/{{bigOrder.response.body.$.id}}/cancel
+Content-Type: {{json}}
+
+{ }
+
+### US-14, US-16 Cancel the other order, which is still placed => 204
+POST {{host}}/api/orders/{{bigOrder.response.body.$.id}}/cancel
+Content-Type: {{json}}
+
+{ "reason": "Ordered by mistake" }
+
+### US-16 The reason and time are shown on the order => 200
+GET {{host}}/api/orders/{{bigOrder.response.body.$.id}}
 
 ### US-14 Unknown order => 404
 POST {{host}}/api/orders/999999/cancel
+Content-Type: {{json}}
+
+{ "reason": "Ordered by mistake" }

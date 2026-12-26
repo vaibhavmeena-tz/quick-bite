@@ -22,7 +22,7 @@ internal sealed class OrderQueries(QuickBiteDbContext db) : IOrderQueries
                     .OrderBy(l => l.Id)
                     .Select(l => new OrderLineResponse(l.DishId, l.DishName, l.UnitPrice, l.Quantity, l.LineTotal))
                     .ToList(),
-                order.Subtotal, order.DeliveryFee, order.Total))
+                order.Subtotal, order.DeliveryFee, order.Total, order.CancellationReason, order.CancelledAt))
             .FirstOrDefaultAsync(ct)
         ?? throw new NotFoundException("Order", id);
 

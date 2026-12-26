@@ -16,6 +16,7 @@ public sealed class Order
 {
     public const int MaxDishes = 20;
     public const int MaxQuantity = 10;
+    public const int MaxCancellationReasonLength = 250;
 
     private readonly List<OrderLine> _lines = [];
 
@@ -27,6 +28,11 @@ public sealed class Order
     public OrderStatus Status { get; private set; }
     public DateTimeOffset PlacedAt { get; private set; }
     public DateTimeOffset StatusChangedAt { get; private set; }
+
+    /// <summary>Null when the order is not cancelled, or was cancelled before we asked for a reason (US-16).</summary>
+    public string? CancellationReason { get; private set; }
+    public DateTimeOffset? CancelledAt { get; private set; }
+
     public decimal Subtotal { get; private set; }
     public decimal DeliveryFee { get; private set; }
     public decimal Total { get; private set; }
@@ -89,12 +95,14 @@ public sealed class Order
         ChangeStatus(next, now);
     }
 
-    /// <summary>US-14: only while nobody has started cooking.</summary>
-    public void Cancel(DateTimeOffset now)
+    /// <summary>US-14 and US-16: only while nobody has started cooking, and always with a reason.</summary>
+    public void Cancel(string reason, DateTimeOffset now)
     {
         if (Status != OrderStatus.Placed)
             throw new ConflictException($"Order {Id} is {Status}. Only a Placed order can be cancelled.");
 
+        CancellationReason = Guard.Text(reason, MaxCancellationReasonLength, nameof(reason));
+        CancelledAt = now;
         ChangeStatus(OrderStatus.Cancelled, now);
     }
 
