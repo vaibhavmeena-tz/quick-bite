@@ -39,7 +39,9 @@ internal sealed class RestaurantQueries(QuickBiteDbContext db) : IRestaurantQuer
     public async Task<RestaurantDetailsResponse> GetAsync(int id, CancellationToken ct) =>
         await db.Restaurants
             .Where(r => r.Id == id)
-            .Select(r => new RestaurantDetailsResponse(r.Id, r.Name, r.City, r.IsOpen, r.JoinedAt, 0))
+            .Select(r => new RestaurantDetailsResponse(
+                r.Id, r.Name, r.City, r.IsOpen, r.JoinedAt,
+                db.Dishes.Count(d => d.RestaurantId == r.Id && d.IsAvailable)))
             .FirstOrDefaultAsync(ct)
         ?? throw new NotFoundException("Restaurant", id);
 }
