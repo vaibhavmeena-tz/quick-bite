@@ -1,7 +1,10 @@
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using QuickBite.Api.Configuration;
 using QuickBite.Api.ErrorHandling;
 using QuickBite.Application;
+using QuickBite.Domain.Orders;
 using QuickBite.Infrastructure;
 using QuickBite.Infrastructure.Persistence;
 using Scalar.AspNetCore;
@@ -16,6 +19,16 @@ var connectionString = builder.Configuration.GetConnectionString("QuickBite")
 
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(connectionString);
+
+builder.Services.AddOptions<DeliveryFeeOptions>()
+    .BindConfiguration(DeliveryFeeOptions.Section)
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
+builder.Services.AddSingleton(services =>
+{
+    var fee = services.GetRequiredService<IOptions<DeliveryFeeOptions>>().Value;
+    return new DeliveryFeePolicy(fee.Amount!.Value, fee.FreeFrom!.Value);
+});
 
 builder.Services.AddControllers().AddJsonOptions(options =>
 {

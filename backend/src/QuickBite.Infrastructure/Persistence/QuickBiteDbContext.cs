@@ -5,6 +5,7 @@ using QuickBite.Application.Customers;
 using QuickBite.Domain.Common;
 using QuickBite.Domain.Customers;
 using QuickBite.Domain.Dishes;
+using QuickBite.Domain.Orders;
 using QuickBite.Domain.Restaurants;
 using QuickBite.Infrastructure.Persistence.Configurations;
 
@@ -16,6 +17,7 @@ public sealed class QuickBiteDbContext(DbContextOptions<QuickBiteDbContext> opti
     public DbSet<Restaurant> Restaurants => Set<Restaurant>();
     public DbSet<Dish> Dishes => Set<Dish>();
     public DbSet<Customer> Customers => Set<Customer>();
+    public DbSet<Order> Orders => Set<Order>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder) =>
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(QuickBiteDbContext).Assembly);

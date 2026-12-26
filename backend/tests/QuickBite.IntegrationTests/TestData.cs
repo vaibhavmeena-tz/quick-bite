@@ -1,6 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
+using QuickBite.Application.Customers;
 using QuickBite.Application.Dishes;
+using QuickBite.Application.Orders;
 using QuickBite.Application.Restaurants;
 using QuickBite.Domain.Dishes;
 
@@ -35,5 +37,24 @@ internal static class TestData
                 .ShouldBeAsync(HttpStatusCode.NoContent);
 
         return dish.Id;
+    }
+
+    public static async Task<int> CreateCustomerAsync(this HttpClient client) =>
+        (await (await client.PostAsJsonAsync("/api/customers",
+                new { fullName = "Asha Rao", email = $"asha-{Guid.NewGuid():N}@example.com", phone = "9876543210" }))
+            .ReadAsync<CustomerResponse>(HttpStatusCode.Created)).Id;
+
+    public static Task<HttpResponseMessage> PostOrderAsync(
+        this HttpClient client, int customerId, int restaurantId, params (int DishId, int Quantity)[] items) =>
+        client.PostAsJsonAsync("/api/orders",
+            new { customerId, restaurantId, items = items.Select(i => new { dishId = i.DishId, quantity = i.Quantity }) });
+
+    /// <summary>A new customer, restaurant and dish, and one order that was just placed.</summary>
+    public static async Task<OrderResponse> CreateOrderAsync(this HttpClient client)
+    {
+        var restaurantId = await client.CreateRestaurantAsync();
+        var dishId = await client.CreateDishAsync(restaurantId, 320m);
+        return await (await client.PostOrderAsync(await client.CreateCustomerAsync(), restaurantId, (dishId, 1)))
+            .ReadAsync<OrderResponse>(HttpStatusCode.Created);
     }
 }
