@@ -1,8 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using QuickBite.Application.Common;
+using QuickBite.Application.Customers;
 using QuickBite.Application.Dishes;
 using QuickBite.Application.Restaurants;
+using QuickBite.Domain.Customers;
 using QuickBite.Domain.Dishes;
 using QuickBite.Domain.Restaurants;
 using QuickBite.Infrastructure.Persistence;
@@ -22,8 +24,10 @@ public static class DependencyInjection
 
         services.AddScoped<IRestaurantRepository, RestaurantRepository>();
         services.AddScoped<IDishRepository, DishRepository>();
+        services.AddScoped<ICustomerRepository, CustomerRepository>();
         services.AddScoped<IRestaurantQueries, RestaurantQueries>();
         services.AddScoped<IDishQueries, DishQueries>();
+        services.AddScoped<ICustomerQueries, CustomerQueries>();
 
         return services;
     }
