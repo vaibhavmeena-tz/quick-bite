@@ -32,7 +32,7 @@ public sealed class PlaceOrderHandler(
         await unitOfWork.SaveChangesAsync(ct);
 
         logger.LogInformation(
-            "Order {OrderId} placed by customer {CustomerId} at restaurant {RestaurantId}: {DishCount} dishes, total {Total}",
+            "Order {OrderId} placed by customer {CustomerId} at restaurant {RestaurantId}, dishes: {DishCount}, total: {Total}",
             order.Id, customer.Id, restaurant.Id, order.Lines.Count, order.Total);
 
         return order.Id;

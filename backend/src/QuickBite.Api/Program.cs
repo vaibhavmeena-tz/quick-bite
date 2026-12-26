@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -30,16 +31,12 @@ builder.Services.AddSingleton(services =>
     return new DeliveryFeePolicy(fee.Amount!.Value, fee.FreeFrom!.Value);
 });
 
-builder.Services.AddControllers().AddJsonOptions(options =>
-{
-    // "MainCourse" in JSON, never 1. Numbers would change meaning if the enum were reordered.
-    options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false));
-    // A price is the number 220, not the text "220".
-    options.JsonSerializerOptions.NumberHandling = JsonNumberHandling.Strict;
-});
+// Controllers use the first setting, the OpenAPI document uses the second. They must agree.
+builder.Services.AddControllers().AddJsonOptions(options => ConfigureJson(options.JsonSerializerOptions));
+builder.Services.ConfigureHttpJsonOptions(options => ConfigureJson(options.SerializerOptions));
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(options => options.AddOperationTransformer<CamelCaseQueryParameters>());
 
 var app = builder.Build();
 
@@ -59,3 +56,11 @@ app.MapOpenApi();
 app.MapScalarApiReference();
 app.MapControllers();
 app.Run();
+
+static void ConfigureJson(JsonSerializerOptions json)
+{
+    // "MainCourse" in JSON, never 1. Numbers would change meaning if the enum were reordered.
+    json.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false));
+    // A price is the number 220, not the text "220".
+    json.NumberHandling = JsonNumberHandling.Strict;
+}

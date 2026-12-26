@@ -1,0 +1,214 @@
+# Every story, with its refusals. Start the API first (see README), then run from top to bottom.
+# Works in VS Code (REST Client extension), Visual Studio and Rider.
+# The number after "=>" is the status code to expect.
+
+@host = http://localhost:5080
+@json = application/json
+
+############################################################ Restaurants
+
+### US-01 Onboard a restaurant => 201
+# @name restaurant
+POST {{host}}/api/restaurants
+Content-Type: {{json}}
+
+{ "name": "Tandoor Tales", "city": "Pune" }
+
+### US-01 Name and city missing => 400
+POST {{host}}/api/restaurants
+Content-Type: {{json}}
+
+{ }
+
+### US-02 Browse open restaurants in Pune, newest first => 200
+GET {{host}}/api/restaurants?city=pune&openOnly=true&sortBy=joinedAt&sortDirection=desc&page=1&pageSize=5
+
+### US-02 Sort by something we do not support => 400
+GET {{host}}/api/restaurants?sortBy=rating
+
+### US-03 View the restaurant => 200
+GET {{host}}/api/restaurants/{{restaurant.response.body.$.id}}
+
+### US-03 Unknown restaurant => 404
+GET {{host}}/api/restaurants/999999
+
+############################################################ Menu
+
+### US-05 Add a dish => 201
+# @name dish
+POST {{host}}/api/restaurants/{{restaurant.response.body.$.id}}/dishes
+Content-Type: {{json}}
+
+{ "name": "Tandoori Roti", "description": "Whole wheat", "price": 160, "category": "MainCourse" }
+
+### US-05 Price above 10,000 => 400
+POST {{host}}/api/restaurants/{{restaurant.response.body.$.id}}/dishes
+Content-Type: {{json}}
+
+{ "name": "Gold Leaf Kebab", "price": 10000.01, "category": "Starter" }
+
+### US-05 Unknown restaurant => 404
+POST {{host}}/api/restaurants/999999/dishes
+Content-Type: {{json}}
+
+{ "name": "Tandoori Roti", "price": 160, "category": "MainCourse" }
+
+### US-08 Browse a menu: main courses up to 300, cheapest first => 200
+GET {{host}}/api/restaurants/1/dishes?category=MainCourse&maxPrice=300&availableOnly=true&sortBy=price&sortDirection=asc
+
+### US-08 Unknown category => 400
+GET {{host}}/api/restaurants/1/dishes?category=Snack
+
+### US-08 Unknown restaurant => 404
+GET {{host}}/api/restaurants/999999/dishes
+
+############################################################ Customers
+
+### US-09 Sign up => 201
+# @name customer
+POST {{host}}/api/customers
+Content-Type: {{json}}
+
+{ "fullName": "Neha Joshi", "email": "neha.{{$timestamp}}@example.com", "phone": "9123456780" }
+
+### US-09 Bad email and phone => 400
+POST {{host}}/api/customers
+Content-Type: {{json}}
+
+{ "fullName": "Neha Joshi", "email": "neha-at-example", "phone": "12345" }
+
+### US-09 Email already used, in other letter case => 409
+POST {{host}}/api/customers
+Content-Type: {{json}}
+
+{ "fullName": "Another Asha", "email": "ASHA@Example.com", "phone": "9123456780" }
+
+############################################################ Orders
+
+### US-10 The restaurant is still closed, because it was just onboarded => 422
+POST {{host}}/api/orders
+Content-Type: {{json}}
+
+{ "customerId": {{customer.response.body.$.id}}, "restaurantId": {{restaurant.response.body.$.id}}, "items": [{ "dishId": {{dish.response.body.$.id}}, "quantity": 2 }] }
+
+### US-04 Open the restaurant => 204
+PATCH {{host}}/api/restaurants/{{restaurant.response.body.$.id}}/availability
+Content-Type: {{json}}
+
+{ "isOpen": true }
+
+### US-04 Forgot to say open or closed => 400
+PATCH {{host}}/api/restaurants/{{restaurant.response.body.$.id}}/availability
+Content-Type: {{json}}
+
+{ }
+
+### US-10 Place an order: 2 x 160 = 320, plus 40 delivery = 360 => 201
+# @name order
+POST {{host}}/api/orders
+Content-Type: {{json}}
+
+{ "customerId": {{customer.response.body.$.id}}, "restaurantId": {{restaurant.response.body.$.id}}, "items": [{ "dishId": {{dish.response.body.$.id}}, "quantity": 2 }] }
+
+### US-10 Free delivery from 500: 4 x 160 = 640 => 201
+# @name bigOrder
+POST {{host}}/api/orders
+Content-Type: {{json}}
+
+{ "customerId": {{customer.response.body.$.id}}, "restaurantId": {{restaurant.response.body.$.id}}, "items": [{ "dishId": {{dish.response.body.$.id}}, "quantity": 4 }] }
+
+### US-10 Same dish twice => 400
+POST {{host}}/api/orders
+Content-Type: {{json}}
+
+{ "customerId": 1, "restaurantId": 1, "items": [{ "dishId": 1, "quantity": 1 }, { "dishId": 1, "quantity": 2 }] }
+
+### US-10 Unknown customer => 404
+POST {{host}}/api/orders
+Content-Type: {{json}}
+
+{ "customerId": 999999, "restaurantId": 1, "items": [{ "dishId": 1, "quantity": 1 }] }
+
+### US-10 A dish from another restaurant, and one that does not exist => 422
+POST {{host}}/api/orders
+Content-Type: {{json}}
+
+{ "customerId": 1, "restaurantId": 1, "items": [{ "dishId": 8, "quantity": 1 }, { "dishId": 999999, "quantity": 1 }] }
+
+### US-06 Raise the price and rename the dish => 200
+PUT {{host}}/api/restaurants/{{restaurant.response.body.$.id}}/dishes/{{dish.response.body.$.id}}
+Content-Type: {{json}}
+
+{ "name": "Butter Roti", "price": 200, "category": "MainCourse" }
+
+### US-06 This dish belongs to another restaurant => 404
+PUT {{host}}/api/restaurants/2/dishes/1
+Content-Type: {{json}}
+
+{ "name": "Hijacked", "price": 1, "category": "Starter" }
+
+### US-07 Switch the dish off => 204
+PATCH {{host}}/api/restaurants/{{restaurant.response.body.$.id}}/dishes/{{dish.response.body.$.id}}/availability
+Content-Type: {{json}}
+
+{ "isAvailable": false }
+
+### US-10 An unavailable dish => 422
+POST {{host}}/api/orders
+Content-Type: {{json}}
+
+{ "customerId": {{customer.response.body.$.id}}, "restaurantId": {{restaurant.response.body.$.id}}, "items": [{ "dishId": {{dish.response.body.$.id}}, "quantity": 1 }] }
+
+### US-11 View the order: still "Tandoori Roti" at 160, total 360 => 200
+GET {{host}}/api/orders/{{order.response.body.$.id}}
+
+### US-11 Unknown order => 404
+GET {{host}}/api/orders/999999
+
+### US-12 Order history, newest first => 200
+GET {{host}}/api/customers/{{customer.response.body.$.id}}/orders?page=1&pageSize=10
+
+### US-12 Only placed orders => 200
+GET {{host}}/api/customers/{{customer.response.body.$.id}}/orders?status=Placed
+
+### US-12 Unknown customer => 404
+GET {{host}}/api/customers/999999/orders
+
+### US-13 Skip a step => 409
+PATCH {{host}}/api/orders/{{order.response.body.$.id}}/status
+Content-Type: {{json}}
+
+{ "status": "Delivered" }
+
+### US-13 Start preparing => 204
+PATCH {{host}}/api/orders/{{order.response.body.$.id}}/status
+Content-Type: {{json}}
+
+{ "status": "Preparing" }
+
+### US-14 Too late to cancel => 409
+POST {{host}}/api/orders/{{order.response.body.$.id}}/cancel
+
+### US-13 Out for delivery => 204
+PATCH {{host}}/api/orders/{{order.response.body.$.id}}/status
+Content-Type: {{json}}
+
+{ "status": "OutForDelivery" }
+
+### US-13 Delivered => 204
+PATCH {{host}}/api/orders/{{order.response.body.$.id}}/status
+Content-Type: {{json}}
+
+{ "status": "Delivered" }
+
+### US-13 Delivered is final => 409
+PATCH {{host}}/api/orders/{{order.response.body.$.id}}/status
+Content-Type: {{json}}
+
+{ "status": "Preparing" }
+
+### US-14 Cancel the other order, which is still placed => 204
+POST {{host}}/api/orders/{{bigOrder.response.body.$.id}}/cancel
+
+### US-14 Unknown order => 404
+POST {{host}}/api/orders/999999/cancel
