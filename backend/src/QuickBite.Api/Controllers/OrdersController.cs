@@ -1,4 +1,6 @@
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using QuickBite.Application.Orders;
 
 namespace QuickBite.Api.Controllers;
@@ -46,7 +48,10 @@ public sealed class OrdersController(IOrderQueries queries) : ControllerBase
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Cancel(
-        int id, CancelOrderRequest request, [FromServices] CancelOrderHandler handler, CancellationToken ct)
+        int id,
+        // Allow + Required: no body at all is a missing reason (400), not an unsupported format (415).
+        [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow), Required(ErrorMessage = "Send a reason for cancelling.")] CancelOrderRequest request,
+        [FromServices] CancelOrderHandler handler, CancellationToken ct)
     {
         await handler.HandleAsync(id, request, ct);
         return NoContent();

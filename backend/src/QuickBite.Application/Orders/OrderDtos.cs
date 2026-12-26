@@ -57,7 +57,7 @@ public sealed class OrderItemsAttribute : ValidationAttribute
 /// <summary>US-16.</summary>
 public sealed record CancelOrderRequest
 {
-    [Required, StringLength(Order.MaxCancellationReasonLength)]
+    [Required, Text(Order.MaxCancellationReasonLength)]
     public string Reason { get; init; } = "";
 }
 

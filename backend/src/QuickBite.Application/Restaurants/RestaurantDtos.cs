@@ -7,10 +7,10 @@ namespace QuickBite.Application.Restaurants;
 // Requests hold only what the caller may choose. Id, IsOpen and JoinedAt are decided by us.
 public sealed record CreateRestaurantRequest
 {
-    [Required, StringLength(Restaurant.MaxNameLength)]
+    [Required, Text(Restaurant.MaxNameLength)]
     public string Name { get; init; } = "";
 
-    [Required, StringLength(Restaurant.MaxCityLength)]
+    [Required, Text(Restaurant.MaxCityLength)]
     public string City { get; init; } = "";
 }
 
@@ -25,6 +25,7 @@ public sealed record RestaurantDetailsResponse(
 /// <summary>US-02. Everything is optional; the defaults give page 1 sorted by name.</summary>
 public sealed record BrowseRestaurantsQuery : PageQuery
 {
+    [Text(Restaurant.MaxCityLength)]
     public string? City { get; init; }
 
     public bool OpenOnly { get; init; }

@@ -1,14 +1,15 @@
 using System.ComponentModel.DataAnnotations;
+using QuickBite.Application.Common;
 using QuickBite.Domain.Customers;
 
 namespace QuickBite.Application.Customers;
 
 public sealed record SignUpRequest
 {
-    [Required, StringLength(Customer.MaxFullNameLength)]
+    [Required, Text(Customer.MaxFullNameLength)]
     public string FullName { get; init; } = "";
 
-    [Required, StringLength(Customer.MaxEmailLength)]
+    [Required, Text(Customer.MaxEmailLength)]
     [RegularExpression(Customer.EmailPattern, ErrorMessage = "Email must be a valid email address.")]
     public string Email { get; init; } = "";
 

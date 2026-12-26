@@ -76,6 +76,14 @@ public class OrderStatusTests(QuickBiteApi api)
     }
 
     [Fact]
+    public async Task Cancel_WithoutAnyBody_Returns400()
+    {
+        var order = await _client.CreateOrderAsync();
+
+        await (await _client.PostAsync($"/api/orders/{order.Id}/cancel", null)).ProblemAsync(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
     public async Task Cancel_OnceTheKitchenHasStarted_Returns409SayingWhy()
     {
         var order = await _client.CreateOrderAsync();

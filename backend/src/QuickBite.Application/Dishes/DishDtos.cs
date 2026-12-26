@@ -7,10 +7,10 @@ namespace QuickBite.Application.Dishes;
 /// <summary>Adding and editing a dish take the same fields under the same rules (US-05, US-06).</summary>
 public sealed record SaveDishRequest
 {
-    [Required, StringLength(Dish.MaxNameLength)]
+    [Required, Text(Dish.MaxNameLength)]
     public string Name { get; init; } = "";
 
-    [StringLength(Dish.MaxDescriptionLength)]
+    [Text(Dish.MaxDescriptionLength)]
     public string? Description { get; init; }
 
     // Nullable so that a forgotten field is reported, instead of quietly becoming 0 or Starter.

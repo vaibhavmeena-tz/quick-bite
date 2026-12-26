@@ -20,6 +20,28 @@ public class ErrorHandlingTests(QuickBiteApi api)
         Assert.True(problem.TryGetProperty("traceId", out _)); // the link between this reply and our log
     }
 
+    /// <summary>JSON can carry a null character, PostgreSQL text cannot. The caller's mistake, so never a 500.</summary>
+    [Theory]
+    [InlineData("/api/restaurants", """{ "name": "a\u0000b", "city": "Pune" }""", "Name")]
+    [InlineData("/api/restaurants", """{ "name": "a", "city": "a\u0000b" }""", "City")]
+    [InlineData("/api/restaurants/1/dishes", """{ "name": "a\u0000b", "price": 1, "category": "Starter" }""", "Name")]
+    [InlineData("/api/restaurants/1/dishes", """{ "name": "a", "description": "a\u0000b", "price": 1, "category": "Starter" }""", "Description")]
+    [InlineData("/api/customers", """{ "fullName": "a\u0000b", "email": "a@b.com", "phone": "9876543210" }""", "FullName")]
+    [InlineData("/api/customers", """{ "fullName": "a", "email": "a\u0000b@b.com", "phone": "9876543210" }""", "Email")]
+    [InlineData("/api/orders/1/cancel", """{ "reason": "a\u0000b" }""", "Reason")]
+    public async Task NullCharacterInText_Returns400NamingTheField(string url, string json, string field)
+    {
+        var response = await api.CreateClient().PostAsync(url, new StringContent(json, System.Text.Encoding.UTF8, "application/json"));
+
+        Assert.True((await response.ProblemAsync(HttpStatusCode.BadRequest)).HasErrorFor(field));
+    }
+
+    [Fact]
+    public async Task NullCharacterInAFilter_Returns400()
+    {
+        await (await api.CreateClient().GetAsync("/api/restaurants?city=a%00b")).ProblemAsync(HttpStatusCode.BadRequest);
+    }
+
     [Fact]
     public async Task UnknownUrl_UsesTheSameErrorShape()
     {
