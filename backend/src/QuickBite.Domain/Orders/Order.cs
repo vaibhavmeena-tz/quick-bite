@@ -70,6 +70,40 @@ public sealed class Order
         return order;
     }
 
+    /// <summary>US-13: one step forward at a time. Never skips, never goes back.</summary>
+    public void MoveTo(OrderStatus next, DateTimeOffset now)
+    {
+        OrderStatus? allowed = Status switch
+        {
+            OrderStatus.Placed => OrderStatus.Preparing,
+            OrderStatus.Preparing => OrderStatus.OutForDelivery,
+            OrderStatus.OutForDelivery => OrderStatus.Delivered,
+            _ => null
+        };
+
+        if (allowed is null)
+            throw new ConflictException($"Order {Id} is {Status}, which is final.");
+        if (next != allowed)
+            throw new ConflictException($"Order {Id} is {Status}, so it can only move to {allowed}, not to {next}.");
+
+        ChangeStatus(next, now);
+    }
+
+    /// <summary>US-14: only while nobody has started cooking.</summary>
+    public void Cancel(DateTimeOffset now)
+    {
+        if (Status != OrderStatus.Placed)
+            throw new ConflictException($"Order {Id} is {Status}. Only a Placed order can be cancelled.");
+
+        ChangeStatus(OrderStatus.Cancelled, now);
+    }
+
+    private void ChangeStatus(OrderStatus next, DateTimeOffset now)
+    {
+        Status = next;
+        StatusChangedAt = now;
+    }
+
     private static string? FindProblem(int dishId, Dish? dish, Restaurant restaurant)
     {
         if (dish is null)

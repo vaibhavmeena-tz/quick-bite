@@ -40,5 +40,9 @@ public sealed class QuickBiteDbContext(DbContextOptions<QuickBiteDbContext> opti
         {
             throw new ConflictException(CustomerErrors.EmailTaken);
         }
+        catch (DbUpdateConcurrencyException)
+        {
+            throw new ConflictException("Someone else changed this at the same moment. Load it again and retry.");
+        }
     }
 }

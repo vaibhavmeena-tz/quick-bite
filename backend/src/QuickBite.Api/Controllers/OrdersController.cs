@@ -25,4 +25,28 @@ public sealed class OrdersController(IOrderQueries queries) : ControllerBase
     [ProducesResponseType<OrderResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public Task<OrderResponse> Get(int id, CancellationToken ct) => queries.GetAsync(id, ct);
+
+    /// <summary>US-13: move an order one step: Preparing, OutForDelivery, Delivered.</summary>
+    [HttpPatch("{id:int}/status")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> ChangeStatus(
+        int id, ChangeOrderStatusRequest request, [FromServices] ChangeOrderStatusHandler handler, CancellationToken ct)
+    {
+        await handler.HandleAsync(id, request, ct);
+        return NoContent();
+    }
+
+    /// <summary>US-14: cancel an order the restaurant has not started preparing.</summary>
+    [HttpPost("{id:int}/cancel")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Cancel(int id, [FromServices] CancelOrderHandler handler, CancellationToken ct)
+    {
+        await handler.HandleAsync(id, ct);
+        return NoContent();
+    }
 }

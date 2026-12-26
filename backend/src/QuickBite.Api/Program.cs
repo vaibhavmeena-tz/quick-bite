@@ -46,7 +46,9 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     using var scope = app.Services.CreateScope();
-    await scope.ServiceProvider.GetRequiredService<QuickBiteDbContext>().Database.MigrateAsync();
+    var db = scope.ServiceProvider.GetRequiredService<QuickBiteDbContext>();
+    await db.Database.MigrateAsync();
+    await SampleData.AddIfEmptyAsync(db);
 }
 
 // ---- The road every request travels, top to bottom ----

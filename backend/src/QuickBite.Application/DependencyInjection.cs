@@ -19,6 +19,8 @@ public static class DependencyInjection
         services.AddScoped<SetDishAvailabilityHandler>();
         services.AddScoped<SignUpCustomerHandler>();
         services.AddScoped<PlaceOrderHandler>();
+        services.AddScoped<ChangeOrderStatusHandler>();
+        services.AddScoped<CancelOrderHandler>();
 
         return services;
     }

@@ -71,3 +71,12 @@ public sealed record BrowseOrdersQuery : PageQuery
 /// <summary>One row of a list. No dishes, only how many there are.</summary>
 public sealed record OrderSummaryResponse(
     int Id, int RestaurantId, string RestaurantName, OrderStatus Status, DateTimeOffset PlacedAt, int DishCount, decimal Total);
+
+/// <summary>US-13.</summary>
+public sealed record ChangeOrderStatusRequest
+{
+    [Required]
+    // No braces in an ErrorMessage: it is a format string, so "{id}" would throw.
+    [DeniedValues(OrderStatus.Cancelled, ErrorMessage = "To cancel an order, POST to its /cancel address instead.")]
+    public OrderStatus? Status { get; init; }
+}
