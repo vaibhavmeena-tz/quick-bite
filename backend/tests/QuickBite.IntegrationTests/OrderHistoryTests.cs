@@ -1,6 +1,7 @@
 using System.Net;
 using QuickBite.Application.Common;
 using QuickBite.Application.Orders;
+using QuickBite.Domain.Orders;
 
 namespace QuickBite.IntegrationTests;
 
@@ -51,6 +52,27 @@ public class OrderHistoryTests(QuickBiteApi api)
     public async Task History_UnknownStatus_Returns400()
     {
         await (await _client.GetAsync("/api/customers/1/orders?status=Lost")).ProblemAsync(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
+    public async Task RestaurantOrders_ShowOnlyThatRestaurantsOrders()
+    {
+        var order = await _client.CreateOrderAsync();
+        await _client.CreateOrderAsync(); // at another restaurant
+
+        var page = await (await _client.GetAsync($"/api/restaurants/{order.RestaurantId}/orders?status=Placed"))
+            .ReadAsync<PagedResult<OrderSummaryResponse>>();
+
+        Assert.Equal(order.Id, Assert.Single(page.Items).Id);
+        await (await _client.GetAsync("/api/restaurants/999999/orders")).ProblemAsync(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task DeliveryFee_ShowsTheConfiguredAmounts()
+    {
+        var fee = await (await _client.GetAsync("/api/delivery-fee")).ReadAsync<DeliveryFeePolicy>();
+
+        Assert.Equal(new DeliveryFeePolicy(40m, 500m), fee);
     }
 
     private async Task<int> PlaceAsync(int customerId, int restaurantId, params (int, int)[] items) =>

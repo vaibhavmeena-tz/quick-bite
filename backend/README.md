@@ -88,6 +88,9 @@ HTTP     EF Core, SQL        use cases        rules
 The delivery fee is set in [appsettings.json](src/QuickBite.Api/appsettings.json) under `DeliveryFee`.
 The app refuses to start if it is missing.
 
+Three read-only endpoints belong to no story. `GET /api/customers/{id}` is where a sign-up's `Location`
+points. `GET /api/restaurants/{id}/orders` and `GET /api/delivery-fee` exist for the separate web app.
+
 ## Where to look
 
 | Folder | What is in it |

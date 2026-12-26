@@ -239,3 +239,11 @@ POST {{host}}/api/orders/999999/cancel
 Content-Type: {{json}}
 
 { "reason": "Ordered by mistake" }
+
+############################################################ Extras for the web app, not in any story
+
+### Orders a restaurant has received => 200
+GET {{host}}/api/restaurants/{{restaurant.response.body.$.id}}/orders?status=Delivered
+
+### What delivery costs => 200
+GET {{host}}/api/delivery-fee

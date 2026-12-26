@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using QuickBite.Application.Common;
+using QuickBite.Application.Orders;
 using QuickBite.Application.Restaurants;
 
 namespace QuickBite.Api.Controllers;
@@ -43,4 +44,13 @@ public sealed class RestaurantsController(IRestaurantQueries queries) : Controll
         await handler.HandleAsync(id, request, ct);
         return NoContent();
     }
+
+    /// <summary>Extra, no story: the orders a restaurant has received, newest first. The web app's kitchen needs it.</summary>
+    [HttpGet("{id:int}/orders")]
+    [ProducesResponseType<PagedResult<OrderSummaryResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public Task<PagedResult<OrderSummaryResponse>> GetOrders(
+        int id, [FromQuery] BrowseOrdersQuery query, [FromServices] IOrderQueries orders, CancellationToken ct) =>
+        orders.BrowseByRestaurantAsync(id, query, ct);
 }

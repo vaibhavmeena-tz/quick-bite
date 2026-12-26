@@ -36,6 +36,15 @@ internal sealed class OrderQueries(QuickBiteDbContext db) : IOrderQueries
         return await NewestFirst(db.Orders.Where(o => o.CustomerId == customerId), query).ToPagedResultAsync(query, ct);
     }
 
+    public async Task<PagedResult<OrderSummaryResponse>> BrowseByRestaurantAsync(
+        int restaurantId, BrowseOrdersQuery query, CancellationToken ct)
+    {
+        if (!await db.Restaurants.AnyAsync(r => r.Id == restaurantId, ct))
+            throw new NotFoundException("Restaurant", restaurantId);
+
+        return await NewestFirst(db.Orders.Where(o => o.RestaurantId == restaurantId), query).ToPagedResultAsync(query, ct);
+    }
+
     private IQueryable<OrderSummaryResponse> NewestFirst(IQueryable<Order> orders, BrowseOrdersQuery query)
     {
         if (query.Status is { } status)
