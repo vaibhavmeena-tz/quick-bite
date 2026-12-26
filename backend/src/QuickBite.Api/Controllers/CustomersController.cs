@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
+using QuickBite.Application.Common;
 using QuickBite.Application.Customers;
+using QuickBite.Application.Orders;
 
 namespace QuickBite.Api.Controllers;
 
@@ -25,4 +27,13 @@ public sealed class CustomersController : ControllerBase
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public Task<CustomerResponse> Get(int id, [FromServices] ICustomerQueries queries, CancellationToken ct) =>
         queries.GetAsync(id, ct);
+
+    /// <summary>US-12: a customer's orders, newest first.</summary>
+    [HttpGet("{id:int}/orders")]
+    [ProducesResponseType<PagedResult<OrderSummaryResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public Task<PagedResult<OrderSummaryResponse>> GetOrders(
+        int id, [FromQuery] BrowseOrdersQuery query, [FromServices] IOrderQueries orders, CancellationToken ct) =>
+        orders.BrowseByCustomerAsync(id, query, ct);
 }

@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using QuickBite.Application.Common;
 using QuickBite.Domain.Orders;
 
 namespace QuickBite.Application.Orders;
@@ -60,3 +61,13 @@ public sealed record OrderResponse(
     decimal Subtotal, decimal DeliveryFee, decimal Total);
 
 public sealed record OrderLineResponse(int DishId, string DishName, decimal UnitPrice, int Quantity, decimal LineTotal);
+
+/// <summary>US-12. Always newest first.</summary>
+public sealed record BrowseOrdersQuery : PageQuery
+{
+    public OrderStatus? Status { get; init; }
+}
+
+/// <summary>One row of a list. No dishes, only how many there are.</summary>
+public sealed record OrderSummaryResponse(
+    int Id, int RestaurantId, string RestaurantName, OrderStatus Status, DateTimeOffset PlacedAt, int DishCount, decimal Total);
