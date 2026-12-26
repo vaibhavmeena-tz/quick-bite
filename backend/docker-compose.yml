@@ -1,0 +1,24 @@
+# PostgreSQL for local development.
+#   docker compose up -d --wait   start it and wait until it is healthy
+#   docker compose down           stop it, keep the data
+#   docker compose down -v        stop it and DELETE the data
+services:
+  postgres:
+    image: postgres:17
+    container_name: quickbite-postgres
+    environment:
+      POSTGRES_USER: quickbite
+      POSTGRES_PASSWORD: devpassword   # local throwaway only; real passwords never go in git
+      POSTGRES_DB: quickbite
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U quickbite -d quickbite"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  pgdata:
