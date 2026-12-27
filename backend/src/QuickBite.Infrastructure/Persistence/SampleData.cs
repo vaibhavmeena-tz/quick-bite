@@ -35,6 +35,36 @@ public static class SampleData
             ("Veg Dum Biryani", "Serves one, with raita", 260m, DishCategory.MainCourse, true),
             ("Double Ka Meetha", "Hyderabadi bread pudding", 120m, DishCategory.Dessert, true));
 
+        await AddRestaurantAsync("Coastal Catch", "Mumbai", open: true, joined: now.AddDays(-75),
+            ("Prawn Koliwada", "Crisp prawns in a chilli and garlic batter", 340m, DishCategory.Starter, false),
+            ("Kothimbir Vadi", "Steamed coriander cakes, then fried", 140m, DishCategory.Starter, true),
+            ("Surmai Thali", "Kingfish fry, rice, curry and sol kadhi", 480m, DishCategory.MainCourse, false),
+            ("Malvani Chicken Curry", "With coconut and roasted spices", 330m, DishCategory.MainCourse, false),
+            ("Vegetable Stew", "Coconut milk, served with rice", 230m, DishCategory.MainCourse, true),
+            ("Mango Kulfi", "Set in a clay cup", 110m, DishCategory.Dessert, true),
+            ("Sol Kadhi", null, 60m, DishCategory.Beverage, true));
+
+        await AddRestaurantAsync("Green Bowl", "Bengaluru", open: true, joined: now.AddDays(-20),
+            ("Roasted Makhana", "Fox nuts with ghee and pepper", 120m, DishCategory.Starter, true),
+            ("Millet Khichdi", "Foxtail millet, moong dal and vegetables", 210m, DishCategory.MainCourse, true),
+            ("Paneer Quinoa Salad", "With lemon and mint", 280m, DishCategory.MainCourse, true),
+            ("Grilled Chicken Rice", "Brown rice and greens", 320m, DishCategory.MainCourse, false),
+            ("Date and Nut Ladoo", "No added sugar", 100m, DishCategory.Dessert, true),
+            ("Tender Coconut Water", null, 70m, DishCategory.Beverage, true));
+
+        await AddRestaurantAsync("Slice Street", "Mumbai", open: true, joined: now.AddDays(-10),
+            ("Garlic Bread", "Four pieces, with herb butter", 150m, DishCategory.Starter, true),
+            ("Margherita Pizza", "Tomato, mozzarella and basil", 299.50m, DishCategory.MainCourse, true),
+            ("Tandoori Chicken Pizza", "With onion and green chilli", 420m, DishCategory.MainCourse, false),
+            ("Penne Arrabbiata", "Spicy tomato sauce", 260m, DishCategory.MainCourse, true),
+            ("Chocolate Brownie", "Contains egg", 130m, DishCategory.Dessert, false),
+            ("Lemon Iced Tea", null, 90m, DishCategory.Beverage, true));
+
+        // One dish is sold out from the start, so the menu shows what that looks like (US-07).
+        var soldOut = await db.Dishes.SingleAsync(d => d.Name == "Mango Kulfi");
+        soldOut.MakeUnavailable();
+        await db.SaveChangesAsync();
+
         await AddCustomerAsync("Asha Rao", "asha@example.com", "9876543210");
         await AddCustomerAsync("Rohan Mehta", "rohan@example.com", "9812345678");
         await AddCustomerAsync("Fatima Khan", "fatima@example.com", "9900112233");
