@@ -1,6 +1,6 @@
 # QuickBite web
 
-The browser side of [QuickBite](../QuickBite): customers order, kitchens move orders forward, and an
+The browser side of QuickBite: customers order, kitchens move orders forward, and an
 admin adds restaurants. The backend is a separate repository and works without this one.
 
 React 19, TypeScript, Vite, TanStack Query, React Router.
