@@ -1,7 +1,9 @@
-# PostgreSQL for local development.
+# PostgreSQL for local development. Run these from this folder:
 #   docker compose up -d --wait   start it and wait until it is healthy
 #   docker compose down           stop it, keep the data
 #   docker compose down -v        stop it and DELETE the data
+name: quickbite
+
 services:
   postgres:
     image: postgres:17
@@ -11,7 +13,9 @@ services:
       POSTGRES_PASSWORD: devpassword   # local throwaway only; real passwords never go in git
       POSTGRES_DB: quickbite
     ports:
-      - "5432:5432"
+      # 5433, because 5432 is taken on any machine with its own PostgreSQL.
+      # 127.0.0.1, so nobody else on the network can reach it.
+      - "127.0.0.1:5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
